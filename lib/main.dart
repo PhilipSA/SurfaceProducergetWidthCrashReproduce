@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 void main() {
@@ -24,11 +26,11 @@ class _PlatformViewPageState extends State<PlatformViewPage> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 100), () {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const ReturnPage()),
+          MaterialPageRoute(builder: (_) => ReturnPage()),
         );
       }
     });
@@ -38,9 +40,9 @@ class _PlatformViewPageState extends State<PlatformViewPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('TextureView Crash Repro')),
-      body: const Center(
+      body: Center(
         child: SizedBox(
-          width: 300,
+          width: Random().nextInt(200) + 100.0,
           height: 300,
           child: AndroidView(
             viewType: 'com.example.texture_view_crash_reproduce/example_view',
@@ -65,11 +67,11 @@ class _ReturnPageState extends State<ReturnPage> {
   void initState() {
     super.initState();
     _attempts++;
-    Future.delayed(const Duration(milliseconds: 100), () {
+    Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const PlatformViewPage()),
+          MaterialPageRoute(builder: (_) => PlatformViewPage()),
         );
       }
     });

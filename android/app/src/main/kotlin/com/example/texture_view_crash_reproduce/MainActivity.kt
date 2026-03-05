@@ -32,34 +32,55 @@ class MainActivity : FlutterActivity() {
 }
 
 class ExampleViewFactory : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
+    var reuseView: SurfaceView? = null
+
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
-        return ExampleView(context)
+        val frame = FrameLayout(context)   
+
+        val reusedView = reuseView ?: SurfaceView(context).apply {
+            fun drawFrame(holder: SurfaceHolder, color: Int, text: String) {
+                try {
+                    val canvas = holder.lockCanvas() ?: return
+                    canvas.drawColor(color)
+                    val paint = Paint().apply {
+                        this.color = Color.WHITE
+                        textSize = 24f
+                    }
+                    canvas.drawText(text, 10f, 40f, paint)
+                    holder.unlockCanvasAndPost(canvas)
+                } catch (_: Exception) {
+                }
+            }
+
+            holder.addCallback(object : SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: SurfaceHolder) {
+                    drawFrame(holder, Color.BLUE, "Created")
+                }
+
+                override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+                    drawFrame(holder, Color.GREEN, "${width}x${height}")
+                }
+
+                override fun surfaceDestroyed(holder: SurfaceHolder) {
+                }
+            })
+        }.also { reuseView = it } 
+
+        frame.addView(reuseView, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+
+        return ExampleView(context, frame)
     }
 }
 
-class ExampleView(context: Context) : PlatformView {
+class ExampleView(context: Context, private val surfaceView: FrameLayout) : PlatformView {
     private val handler = Handler(Looper.getMainLooper())
     private var disposed = false
 
     private val container = FrameLayout(context).apply {
         setBackgroundColor(Color.DKGRAY)
-    }
-
-    private val surfaceView = SurfaceView(context).apply {
-        holder.addCallback(object : SurfaceHolder.Callback {
-            override fun surfaceCreated(holder: SurfaceHolder) {
-                drawFrame(holder, Color.BLUE, "Created")
-                scheduleLayoutChurn()
-            }
-
-            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-                drawFrame(holder, Color.GREEN, "${width}x${height}")
-            }
-
-            override fun surfaceDestroyed(holder: SurfaceHolder) {
-                disposed = true
-            }
-        })
     }
 
     init {
@@ -86,33 +107,6 @@ class ExampleView(context: Context) : PlatformView {
                     surfaceView.requestLayout()
                 }
             }, (i * 15).toLong())
-        }
-    }
-
-    private fun scheduleLayoutChurn() {
-        for (i in 0..5) {
-            handler.postDelayed({
-                if (!disposed) {
-                    surfaceView.requestLayout()
-                    container.requestLayout()
-                    container.forceLayout()
-                    container.invalidate()
-                }
-            }, (i * 10).toLong())
-        }
-    }
-
-    private fun drawFrame(holder: SurfaceHolder, color: Int, text: String) {
-        try {
-            val canvas = holder.lockCanvas() ?: return
-            canvas.drawColor(color)
-            val paint = Paint().apply {
-                this.color = Color.WHITE
-                textSize = 24f
-            }
-            canvas.drawText(text, 10f, 40f, paint)
-            holder.unlockCanvasAndPost(canvas)
-        } catch (_: Exception) {
         }
     }
 
