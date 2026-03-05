@@ -66,6 +66,8 @@ class ExampleViewFactory : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
             })
         }.also { reuseView = it } 
 
+        reusedView.parent?.let { (it as ViewGroup).removeView(reusedView) }
+
         frame.addView(reuseView, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT

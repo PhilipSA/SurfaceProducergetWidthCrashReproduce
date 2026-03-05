@@ -67,7 +67,7 @@ class _ReturnPageState extends State<ReturnPage> {
   void initState() {
     super.initState();
     _attempts++;
-    Future.delayed(const Duration(milliseconds: 200), () {
+    Future.delayed(const Duration(milliseconds: 2), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
